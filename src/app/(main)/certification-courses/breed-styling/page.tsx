@@ -8,6 +8,7 @@ import CourseMaterials from './course-materials-breed-styling.jpg';
 import { OutlineSection } from './outlineSection';
 import { BackgroundImage } from '@/components/backgroundImage';
 import { CourseSchema } from '@/components/courseSchema';
+import { GAViewItem } from '@/components/gaViewItem';
 import { GuaranteeSection } from '@/components/guaranteeSection';
 import { PriceSection } from '@/components/priceSection';
 import type { CourseCode } from '@/domain/courseCode';
@@ -34,6 +35,7 @@ const BreedStylingPage: PageComponent = async props => {
 
   return <>
     <CourseSchema courseCode={courseCodes[0]} showPrice />
+    <GAViewItem courseCodes={courseCodes} />
     <section className="bg-dark">
       <BackgroundImage src={StylingBackground} priority />
       <div className="image-overlay-gradient" />

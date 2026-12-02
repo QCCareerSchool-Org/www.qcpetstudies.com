@@ -36,6 +36,7 @@ const ThankYouCoursePreviewPage: PageComponent = async props => {
       {lead && recent && (
         <LeadProcessing
           emailAddress={lead.emailAddress}
+          courseCode="dg"
           telephoneNumber={lead.telephoneNumber}
           city={lead.city}
           countryCode={lead.countryCode}

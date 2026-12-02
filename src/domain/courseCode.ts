@@ -1,3 +1,4 @@
+import type { GoogleAdsCourseData } from './courseData';
 import { dataMap } from './courseData';
 
 export const courseCodes = [ 'dg', 'dt', 'fa', 'dc', 'ds', 'dd', 'gt', 'de', 'te' ] as const;
@@ -36,4 +37,8 @@ export const getCourseSubjects = (c: CourseCode): readonly string[] | undefined 
 
 export const getCourseWorkload = (c: CourseCode): string | undefined => {
   return dataMap[c].workload;
+};
+
+export const getCourseGoogleAdsData = (c: CourseCode): GoogleAdsCourseData | undefined => {
+  return dataMap[c].googleAds;
 };

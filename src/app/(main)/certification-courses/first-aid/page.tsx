@@ -7,6 +7,7 @@ import dogLooking from './dog-looking.jpg';
 import FaCertificateImage from './fa-certificate-desktop.jpg';
 import FirstAidBackground from './hero-first-aid-bg.jpg';
 import { BackgroundImage } from '@/components/backgroundImage';
+import { GAViewItem } from '@/components/gaViewItem';
 import { PriceSection } from '@/components/priceSection';
 import type { CourseCode } from '@/domain/courseCode';
 import FirstAidLogo from '@/images/first-aid-logo.svg';
@@ -33,6 +34,7 @@ const FirstAidForGroomersPage: PageComponent = async props => {
   const price = priceResult.value;
 
   return <>
+    <GAViewItem courseCodes={courseCodes} />
     <section className="bg-dark">
       <BackgroundImage src={FirstAidBackground} priority />
       <div className="image-overlay-gradient" />
