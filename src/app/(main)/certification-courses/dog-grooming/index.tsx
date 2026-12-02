@@ -15,6 +15,7 @@ import { Accordion } from '@/components/accordion';
 import { AccordionItem } from '@/components/accordion/accordionItem';
 import { BackgroundImage } from '@/components/backgroundImage';
 import { CourseSchema } from '@/components/courseSchema';
+import { GAViewItem } from '@/components/gaViewItem';
 import { GuaranteeSection } from '@/components/guaranteeSection';
 import { Overlay } from '@/components/overlay';
 import { TestimonialWallSection } from '@/components/testimonialWallSection';
@@ -43,6 +44,7 @@ export const DogGroomingBase: FC<Props> = ({ countryCode, provinceCode, dgPrice,
   return (
     <>
       <CourseSchema courseCode={courseCode} showPrice />
+      <GAViewItem courseCodes={[ courseCode ]} />
       <section id="top" className="bg-dark" style={{ paddingTop: '6rem', paddingBottom: '6rem' }}>
         <BackgroundImage src={DesktopHero} objectPosition="50% 50%" mobile={{ src: MobileHero, breakpoint: 'md' }} priority />
         <Overlay backgroundColor="rgba(0,0,0,0.4)" className="d-md-none" />

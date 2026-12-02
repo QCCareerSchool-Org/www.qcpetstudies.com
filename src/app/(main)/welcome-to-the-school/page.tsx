@@ -20,6 +20,7 @@ import { getServerData } from '@/lib/getServerData';
 import { createJwt } from '@/lib/jwt';
 import { pinterestPostPurchase } from '@/lib/pinterestConversionAPI';
 import { sendEnrollmentEmail } from '@/lib/sendEnrollmentEmail';
+import { toE164 } from '@/lib/toE164';
 import type { PageComponent } from '@/serverComponent';
 
 export const metadata: Metadata = {
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 const WelcomeToTheSchoolPage: PageComponent = async props => {
-  const { date, clientIp, fbc, fbp, epik, userAgent, userValues } = await getServerData(props.searchParams);
+  const { date, clientIp, fbc, fbp, epik, userAgent } = await getServerData(props.searchParams);
   const searchParams = await props.searchParams;
   const enrollmentIdParam = getParam(searchParams.enrollmentId);
   const codeParam = getParam(searchParams.code);
@@ -49,10 +50,15 @@ const WelcomeToTheSchoolPage: PageComponent = async props => {
     redirect('/');
   }
 
-  const enrollment = enrollmentResult.value;
-  if (!enrollment.success) {
+  if (!enrollmentResult.value.success) {
     redirect('/');
   }
+
+  const enrollment = {
+    ...enrollmentResult.value,
+    // normalize to E.164 when possible, keeping the original value otherwise
+    telephoneNumber: toE164(enrollmentResult.value.telephoneNumber, enrollmentResult.value.countryCode) ?? enrollmentResult.value.telephoneNumber,
+  };
 
   let jwt: string | null = null;
 
@@ -94,8 +100,8 @@ const WelcomeToTheSchoolPage: PageComponent = async props => {
       console.error(addActiveCampaignResult.error);
     }
 
+    // the enrollment supplies every user value, so nothing is kept from the existing cookie
     const newUserValues: UserValues = {
-      ...userValues,
       emailAddress: enrollment.emailAddress,
       firstName: enrollment.firstName,
       lastName: enrollment.lastName,

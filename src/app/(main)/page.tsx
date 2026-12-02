@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import type { FC, PropsWithChildren } from 'react';
 import type { ItemList, WithContext } from 'schema-dts';
 
@@ -14,18 +13,30 @@ import IDBSCertificationGold from '@/components/certifications/IDBS-certificatio
 import IDCPCertificationGold from '@/components/certifications/IDCP-certification-gold.svg';
 import IDGPCertificationGold from '@/components/certifications/IDGP-certification-gold.svg';
 import IDTPCertificationGold from '@/components/certifications/IDTP-certification-gold.svg';
+import { GAViewItemList } from '@/components/gaViewItemList';
 import { RibbonInCircle } from '@/components/ribbonInCircle';
+import { SelectItemLink } from '@/components/selectItemLink';
 import { TestimonialKaylaTorraville } from '@/components/testimonials/kaylaTorraville';
 import { TestimonialLucaCoppola } from '@/components/testimonials/lucaCoppola';
 import { TestimonialMelodyMason } from '@/components/testimonials/melodyMason';
 import { VirtualCommunitySection } from '@/components/virtualCommunitySection';
 import { WhyChooseQCSection } from '@/components/whyChooseQCSection';
+import type { CourseCode } from '@/domain/courseCode';
 import { activeCourseCodes, getCourseCertification, getCourseDescription, getCourseName, getCourseUrl } from '@/domain/courseCode';
 import { externship } from '@/lib/externship';
 import { getServerData } from '@/lib/getServerData';
+import type { GAItemList, GAListItem } from '@/lib/gtag';
 import type { PageComponent } from '@/serverComponent';
 
 const iconSize = 145;
+
+const itemList: GAItemList = { item_list_id: 'home_courses', item_list_name: 'Home Courses' }; // eslint-disable-line camelcase
+
+const getListItem = (courseCode: CourseCode): GAListItem => ({
+  item_id: courseCode, // eslint-disable-line camelcase
+  item_name: getCourseName(courseCode), // eslint-disable-line camelcase
+  index: activeCourseCodes.indexOf(courseCode),
+});
 
 export const metadata: Metadata = {
   title: 'Become a Pet Care Professional',
@@ -66,6 +77,7 @@ const HomePage: PageComponent = async props => {
       <div>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(qcPetStudiesEducationalOrganization) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(coursesJsonLD) }} />
+        <GAViewItemList itemList={itemList} courseCodes={activeCourseCodes} />
         <section className="bg-light">
           <BackgroundImage src={MaltipuJumping} objectPosition="100% 30%" mobile={{ src: MaltipuBegging, breakpoint: 'lg', objectPosition: '50% 100%' }} />
           <div className={`container ${styles.hero}`}>
@@ -97,7 +109,7 @@ const HomePage: PageComponent = async props => {
                     <p>Master every level of dog grooming from bathing, brushing and pet cuts to advanced breed styling. In this course, you'll learn all about dog anatomy and behavior, how to use grooming tools safely and effectively, and how to expertly groom any breed. You'll get plenty of hands-on training with personalized guidance from your grooming mentor. Plus, learn to run a successful grooming business.</p>
                     {externship(countryCode, provinceCode) && <p>NEW: You can choose the <strong>Online-Only Track</strong> for hands-on training from home, or select the <strong>Externship Track</strong> to add real-world experience in a professional grooming salon.</p>}
                   </div>
-                  <Link href="/certification-courses/dog-grooming"><button className="btn btn-navy">Course Overview</button></Link>
+                  <SelectItemLink href="/certification-courses/dog-grooming" itemList={itemList} item={getListItem('dg')}><button className="btn btn-navy">Course Overview</button></SelectItemLink>
                 </CertificationCard>
               </div>
 
@@ -111,7 +123,7 @@ const HomePage: PageComponent = async props => {
                     <p>Dog trainers are in record-breaking demand! Now is the perfect time to launch a lucrative career in professional dog training. This course delivers evidence-based techniques rooted in science and industry best practices. You'll master canine communication, learn to resolve complex behavior issues, and master obedience training for any breed. Secure your future and learn from the industry's top professionals today!</p>
                     <p><span className="badge bg-secondary">NEW</span> You can choose the Online-Only Track for hands-on training from home, or select the Externship Track to add real-world experience in a professional training environment.</p>
                   </div>
-                  <Link href="/certification-courses/dog-training"><button className="btn btn-navy">Course Overview</button></Link>
+                  <SelectItemLink href="/certification-courses/dog-training" itemList={itemList} item={getListItem('dt')}><button className="btn btn-navy">Course Overview</button></SelectItemLink>
                 </CertificationCard>
               </div>
 
@@ -124,7 +136,7 @@ const HomePage: PageComponent = async props => {
                     <h3>Dog Daycare | <em className="gold">IDCP&trade;</em></h3>
                     <p>Dog walkers and daycare facilities are booked solid! Demand is high which means it&apos;s an incredible time to launch a rewarding and lucrative career as a dog care professional. This course will teach you everything from basic dog behavior and communication to business and marketing tips that will help you grow your clientele. You&apos;ll gain a thorough understanding of proper handling, hygiene, and safety techniques to become a trusted expert in your field. Don&apos;t miss out on your chance to launch a lucrative new career!</p>
                   </div>
-                  <Link href="/certification-courses/dog-daycare"><button className="btn btn-navy">Course Overview</button></Link>
+                  <SelectItemLink href="/certification-courses/dog-daycare" itemList={itemList} item={getListItem('dd')}><button className="btn btn-navy">Course Overview</button></SelectItemLink>
                 </CertificationCard>
               </div>
 
@@ -137,7 +149,7 @@ const HomePage: PageComponent = async props => {
                     <h3>Dog Behavior | <em className="gold">IDBS&trade;</em></h3>
                     <p>Once you have successfully completed QC's Dog Training course you can advance your education with the Dog Behavior course. You'll build on your excellent foundation in dog training and learn how to deal with advanced concerns like anxiety, phobias, reactivity, and even aggression. Learn specialized behavior modification skills so you'll be ready to help any dog that comes your way.</p>
                   </div>
-                  <Link href="/certification-courses/dog-behavior"><button className="btn btn-navy">Course Overview</button></Link>
+                  <SelectItemLink href="/certification-courses/dog-behavior" itemList={itemList} item={getListItem('dc')}><button className="btn btn-navy">Course Overview</button></SelectItemLink>
                 </CertificationCard>
               </div>
 

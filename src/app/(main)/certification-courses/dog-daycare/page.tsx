@@ -11,6 +11,7 @@ import { AccordionItem } from '@/components/accordion/accordionItem';
 import { BackgroundImage } from '@/components/backgroundImage';
 import CertificationGoldImage from '@/components/certifications/IDCP-certification-yellow.svg';
 import { CourseSchema } from '@/components/courseSchema';
+import { GAViewItem } from '@/components/gaViewItem';
 import { GuaranteeSection } from '@/components/guaranteeSection';
 import { PriceSection } from '@/components/priceSection';
 import { TutorSectionDD } from '@/components/tutorSectionDD';
@@ -48,6 +49,7 @@ const DogCarePage: PageComponent = async props => {
   return (
     <>
       <CourseSchema courseCode={courseCodes[0]} showPrice />
+      <GAViewItem courseCodes={courseCodes} />
       <section id="top" className="bg-dark">
         <BackgroundImage src={HeroBackgroundImage} priority />
         <div className="container text-center">

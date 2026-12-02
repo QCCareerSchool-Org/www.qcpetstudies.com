@@ -10,6 +10,7 @@ import { KitDetailsButton } from './kitDetailsButton';
 import { OutlineSection } from './outlineSection';
 import { BackgroundImage } from '@/components/backgroundImage';
 import { CourseSchema } from '@/components/courseSchema';
+import { GAViewItem } from '@/components/gaViewItem';
 import { GuaranteeSection } from '@/components/guaranteeSection';
 import { PriceSection } from '@/components/priceSection';
 import { TutorSectionDG } from '@/components/tutorSectionDG';
@@ -34,6 +35,7 @@ export interface Props {
 export const GroomingTechnicianBase: FC<Props> = ({ gtPrice, dgPrice, enrollPath = '/' }) => (
   <>
     <CourseSchema courseCode={courseCodes[0]} showPrice />
+    <GAViewItem courseCodes={courseCodes} />
     <section className="bg-dark">
       <BackgroundImage src={HeroBackgroundImage} priority objectPosition="right" />
       <div className="container text-center">

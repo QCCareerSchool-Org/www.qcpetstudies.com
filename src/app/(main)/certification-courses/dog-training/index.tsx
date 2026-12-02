@@ -14,6 +14,7 @@ import { Accordion } from '@/components/accordion';
 import { AccordionItem } from '@/components/accordion/accordionItem';
 import { BackgroundImage } from '@/components/backgroundImage';
 import { CourseSchema } from '@/components/courseSchema';
+import { GAViewItem } from '@/components/gaViewItem';
 import { GuaranteeSection } from '@/components/guaranteeSection';
 import { Overlay } from '@/components/overlay';
 import { TestimonialWallSection } from '@/components/testimonialWallSection';
@@ -39,6 +40,7 @@ const testimonialIds = [ 'TD-0001', 'TD-0002', 'TD-0003', 'TD-0011', 'TD-0012', 
 export const DogTrainingBase: FC<Props> = ({ enrollPath, courseCodes, dtPrice, dePrice, countryCode, provinceCode }) => (
   <>
     <CourseSchema courseCode={courseCodes[0]} showPrice />
+    <GAViewItem courseCodes={courseCodes} />
     <div style={{ background: 'red', color: 'white', width: '100%', padding: '0.5rem' }}>
       <div className="container text-center">
         <p className="lead fw-normal mb-0">NEW: Now Available with an In-Person Externship!</p>
