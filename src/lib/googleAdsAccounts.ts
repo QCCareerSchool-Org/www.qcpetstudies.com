@@ -1,0 +1,17 @@
+export interface GoogleAdsAccount {
+  /** Google tag ID (e.g., AW-123456789) */
+  id: string;
+  /** Conversion action labels. Conversions without a label aren't sent to this account. */
+  conversionLabels: {
+    lead?: string;
+    sale?: string;
+  };
+}
+
+const accounts: GoogleAdsAccount[] = [
+  { id: 'AW-1071836607', conversionLabels: { lead: 'yZtFCL_BpW8Qv9uL_wM', sale: 'xFpdCJ3DpW8Qv9uL_wM' } },
+  { id: 'AW-18609835316', conversionLabels: {} },
+];
+
+/** Google Ads accounts to send events to. Empty unless NEXT_PUBLIC_GOOGLE_ADS_ENABLED is 'true'. */
+export const googleAdsAccounts: GoogleAdsAccount[] = process.env.NEXT_PUBLIC_GOOGLE_ADS_ENABLED === 'true' ? accounts : [];
