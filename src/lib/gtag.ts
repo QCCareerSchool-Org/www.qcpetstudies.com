@@ -4,6 +4,7 @@ import { Big } from 'big.js';
 import type { CourseCode } from '@/domain/courseCode';
 import type { CurrencyCode } from '@/domain/currencyCode';
 import type { Enrollment } from '@/domain/enrollment';
+import { googleAdsAccounts } from '@/lib/googleAdsAccounts';
 
 declare global {
   interface Window {
@@ -98,10 +99,10 @@ export const gaViewItem = (currency: CurrencyCode, value: number, items: GAItem[
     items,
   });
 
-  if (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID) {
+  for (const account of googleAdsAccounts) {
     // Google Ads dynamic remarketing event
     gaEvent('view_item', {
-      send_to: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID, // eslint-disable-line camelcase
+      send_to: account.id, // eslint-disable-line camelcase
       value,
       items: items.map((item): GoogleAdsEducationItem => ({
         id: item.item_id,
@@ -119,10 +120,10 @@ export const gaViewItemList = (itemList: GAItemList, items: GAListItem[]): void 
     items,
   });
 
-  if (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID) {
+  for (const account of googleAdsAccounts) {
     // Google Ads dynamic remarketing event
     gaEvent('view_item_list', {
-      send_to: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID, // eslint-disable-line camelcase
+      send_to: account.id, // eslint-disable-line camelcase
       items: items.map((item): GoogleAdsEducationItem => ({
         id: item.item_id,
         google_business_vertical: 'education', // eslint-disable-line camelcase
@@ -140,7 +141,7 @@ export const gaSelectItem = (itemList: GAItemList, item: GAListItem): void => {
   });
 };
 
-export const gaLead = (leadId: string, userData: GAUserData, courseCode?: CourseCode, googleAdsConversionLabel?: string): void => {
+export const gaLead = (leadId: string, userData: GAUserData, courseCode?: CourseCode): void => {
   gaSetUserData(userData);
 
   // GA4 lead event
@@ -150,12 +151,14 @@ export const gaLead = (leadId: string, userData: GAUserData, courseCode?: Course
     ...(courseCode ? { course_code: courseCode } : undefined), // eslint-disable-line camelcase
   });
 
-  if (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID) {
-    // Google Ads lead conversion event
-    gaEvent('conversion', {
-      send_to: `${process.env.NEXT_PUBLIC_GOOGLE_ADS_ID}/${googleAdsConversionLabel ?? 'yZtFCL_BpW8Qv9uL_wM'}`, // eslint-disable-line camelcase
-      transaction_id: leadId, // eslint-disable-line camelcase
-    });
+  for (const account of googleAdsAccounts) {
+    if (account.conversionLabels.lead) {
+      // Google Ads lead conversion event
+      gaEvent('conversion', {
+        send_to: `${account.id}/${account.conversionLabels.lead}`, // eslint-disable-line camelcase
+        transaction_id: leadId, // eslint-disable-line camelcase
+      });
+    }
   }
 };
 
@@ -167,7 +170,7 @@ export const gaDownloadBrochure = (filename?: string): void => {
   });
 };
 
-export const gaSale = (enrollment: Enrollment, googleAdsConversionLabel?: string): void => {
+export const gaSale = (enrollment: Enrollment): void => {
   const postalCode = enrollment.postalCode === null
     ? undefined
     : enrollment.countryCode === 'US'
@@ -211,10 +214,17 @@ export const gaSale = (enrollment: Enrollment, googleAdsConversionLabel?: string
     }),
   });
 
-  if (process.env.NEXT_PUBLIC_GOOGLE_ADS_ID) {
+  // Adjust the Google Ads conversion value to reflect expected collectible revenue
+  // based on historical collection rates for installment payment plans.
+  // Rates calculated on 2023-11-14 using enrollments from 24–30 months prior.
+  const priceModifier = enrollment.paymentPlan === 'full'
+    ? 1
+    : enrollment.countryCode === 'US' ? 0.5722 : enrollment.countryCode === 'CA' ? 0.6614 : 0.5320;
+
+  for (const account of googleAdsAccounts) {
     // Google Ads dynamic remarketing purchase event
     gaEvent('purchase', {
-      send_to: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID, // eslint-disable-line camelcase
+      send_to: account.id, // eslint-disable-line camelcase
       value: enrollment.cost,
       items: enrollment.courses.map((c): GoogleAdsEducationItem => {
         return {
@@ -224,19 +234,14 @@ export const gaSale = (enrollment: Enrollment, googleAdsConversionLabel?: string
       }),
     });
 
-    // Adjust the Google Ads conversion value to reflect expected collectible revenue
-    // based on historical collection rates for installment payment plans.
-    // Rates calculated on 2023-11-14 using enrollments from 24–30 months prior.
-    const priceModifier = enrollment.paymentPlan === 'full'
-      ? 1
-      : enrollment.countryCode === 'US' ? 0.5722 : enrollment.countryCode === 'CA' ? 0.6614 : 0.5320;
-
-    // Google Ads sale conversion event
-    gaEvent('conversion', {
-      send_to: `${process.env.NEXT_PUBLIC_GOOGLE_ADS_ID}/${googleAdsConversionLabel ?? 'xFpdCJ3DpW8Qv9uL_wM'}`, // eslint-disable-line camelcase
-      value: parseFloat(Big(enrollment.cost).times(priceModifier).toFixed(2)),
-      currency: enrollment.currencyCode,
-      transaction_id: enrollment.id.toString(), // eslint-disable-line camelcase
-    });
+    if (account.conversionLabels.sale) {
+      // Google Ads sale conversion event
+      gaEvent('conversion', {
+        send_to: `${account.id}/${account.conversionLabels.sale}`, // eslint-disable-line camelcase
+        value: parseFloat(Big(enrollment.cost).times(priceModifier).toFixed(2)),
+        currency: enrollment.currencyCode,
+        transaction_id: enrollment.id.toString(), // eslint-disable-line camelcase
+      });
+    }
   }
 };
