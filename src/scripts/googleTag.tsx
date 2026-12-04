@@ -7,35 +7,29 @@ import { isE164 } from '@/lib/gtag';
 import { safeJSON } from '@/lib/safeJSON';
 
 interface Props {
+  /** Google tag container ID (e.g., GTM-XXXXXXX). Destinations and tag settings are managed in the Google tag UI. */
   id: string;
-  adsIds: string[];
   userValues?: UserValues;
 }
 
-export const GoogleAnalytics: FC<Props> = ({ id, adsIds, userValues }) => (
+export const GoogleTag: FC<Props> = ({ id, userValues }) => (
   <>
-    <Script id="google-tag-init" dangerouslySetInnerHTML={{ __html: getInitScript(id, adsIds, userValues) }} />
-    <Script id="google-tag" src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`} />
+    <Script id="google-tag-init" dangerouslySetInnerHTML={{ __html: getInitScript(userValues) }} />
+    <Script id="google-tag" src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`} />
   </>
 );
 
 /**
- * Commands are queued in order, so user_data must be set before the config
- * commands or the initial page_view hits will be sent without it.
+ * Commands are queued in order, so user_data must be set before the container
+ * loads or the initial page_view hits will be sent without it.
  */
-const getInitScript = (id: string, adsIds: string[], userValues?: UserValues): string => {
+const getInitScript = (userValues?: UserValues): string => {
   let script = 'window.dataLayer = window.dataLayer || [];\n'
     + 'function gtag(){dataLayer.push(arguments);}\n'
     + 'gtag(\'js\', new Date());\n';
 
   if (userValues) {
     script += getSetScript(userValues);
-  }
-
-  script += `gtag('config', ${safeJSON(id)});\n`;
-
-  for (const adsId of adsIds) {
-    script += `gtag('config', ${safeJSON(adsId)}, { allow_enhanced_conversions: true });\n`;
   }
 
   return script;

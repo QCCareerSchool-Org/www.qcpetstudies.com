@@ -245,3 +245,21 @@ export const gaSale = (enrollment: Enrollment): void => {
     }
   }
 };
+
+/**
+ * Send a page view after a client-side navigation to the Google Ads accounts whose
+ * Google tag doesn't send them itself (see `historyPageViews` in googleAdsAccounts.ts).
+ *
+ * document.referrer doesn't change on client-side navigation, so the previous URL is
+ * passed explicitly, matching what the Google tag sends for its own history page views.
+ */
+export const gaAdsHistoryPageView = (previousUrl?: string): void => {
+  for (const account of googleAdsAccounts) {
+    if (account.historyPageViews) {
+      gaEvent('page_view', {
+        send_to: account.id, // eslint-disable-line camelcase
+        ...(previousUrl ? { page_referrer: previousUrl } : undefined), // eslint-disable-line camelcase
+      });
+    }
+  }
+};
