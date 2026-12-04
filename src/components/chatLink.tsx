@@ -4,13 +4,12 @@ import type { FC, MouseEventHandler, PropsWithChildren } from 'react';
 
 interface Props {
   className?: string;
-  focus?: boolean;
 }
 
-export const ChatLink: FC<PropsWithChildren<Props>> = ({ className, focus, children }) => {
+export const ChatLink: FC<PropsWithChildren<Props>> = ({ className, children }) => {
   const handleChatLinkClick: MouseEventHandler<HTMLAnchorElement> = e => {
     e.preventDefault();
-    window.BrevoConversations?.('openChat', focus);
+    window.LiveChatWidget?.call('maximize');
   };
 
   return <a onClick={handleChatLinkClick} href="#" className={className}>{children}</a>;
