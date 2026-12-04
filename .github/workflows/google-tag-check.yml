@@ -1,0 +1,45 @@
+# Workaround tracker: the Google tag doesn't send page views on browser history changes to AW-18609835316,
+# so src/lib/googleAdsAccounts.ts sends them from code (historyPageViews). This checks the compiled container
+# each weekday and opens an issue once Google starts sending them, so the workaround can be removed.
+name: Check Google tag history page views
+
+on:
+  schedule:
+    - cron: '0 13 * * 1-5' # weekdays, 8 or 9 a.m. Eastern
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Look for history page views for AW-18609835316
+        id: check
+        run: |
+          curl -fsSL 'https://www.googletagmanager.com/gtm.js?id=GTM-MZBVMBZK' -o gtm.js
+          entries=$(grep -o '{"function":"__ccd_em_page_view"[^}]*}' gtm.js || true)
+          # If GA4's entry is missing, the container format has changed and this check can't be trusted
+          if ! echo "$entries" | grep -q '"vtp_instanceDestinationId":"G-SBCT33RN69"'; then
+            echo '::error::No history page view entry found for G-SBCT33RN69. The container format may have changed.'
+            exit 1
+          fi
+          if echo "$entries" | grep '"vtp_instanceDestinationId":"AW-18609835316"' | grep -q '"vtp_historyEvents":true'; then
+            echo 'Google now sends history page views to AW-18609835316'
+            echo 'fixed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Google still does not send history page views to AW-18609835316'
+          fi
+
+      - name: Open an issue
+        if: steps.check.outputs.fixed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='Google tag now sends history page views to AW-18609835316'
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --search "\"$title\" in:title" --json number --jq 'length')
+          if [ "$existing" = '0' ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
+              --body 'Remove `historyPageViews: true` from src/lib/googleAdsAccounts.ts, or AW-18609835316 will get two page views per navigation. Then delete .github/workflows/google-tag-check.yml.'
+          fi
