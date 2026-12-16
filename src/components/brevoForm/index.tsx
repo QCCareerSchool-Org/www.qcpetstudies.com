@@ -14,6 +14,7 @@ import { CurrentPageInput } from './currentPageInput';
 import styles from './index.module.scss';
 import { JavasciptInput } from './javascriptInput';
 import type { CourseCode } from '@/domain/courseCode';
+import { useUserAgent } from '@/hooks/useUserAgent';
 import { debounce } from '@/lib/debounce';
 
 const TELEPHONE_NUMBER_CHANGE_DEBOUNCE_MS = 300;
@@ -28,7 +29,10 @@ interface Props {
   buttonClassName?: string;
   placeholders?: boolean;
   gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
   msclkid?: string;
+  sessionAttributes?: string;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
@@ -50,6 +54,7 @@ export const BrevoForm: FC<Props> = props => {
   const [ refreshReCaptcha, setRefreshReCaptcha ] = useState(false);
   const submitting = useRef(false);
   const [ disabled, setDisabled ] = useState(true);
+  const userAgent = useUserAgent();
 
   const showTelephone = props.countryCode === 'CA' || props.countryCode === 'US';
 
@@ -128,6 +133,7 @@ export const BrevoForm: FC<Props> = props => {
     <form action="https://leads.qccareerschool.com" method="post" className={styles.brochureForm} onSubmit={handleSubmit}>
       <CurrentPageInput />
       <JavasciptInput />
+      {userAgent && <input type="hidden" name="userAgent" value={userAgent} />}
       <input type="hidden" name="forward" value="0" />
       <input type="hidden" name="nonce" value={nonce} />
       <input type="hidden" name="g-recaptcha-response" value={token} />
@@ -137,7 +143,10 @@ export const BrevoForm: FC<Props> = props => {
       {props.courseCodes?.map(c => <input key={c} type="hidden" name="courseCodes" value={c} />)}
       {typeof props.emailTemplateId !== 'undefined' && <input type="hidden" name="emailTemplateId" value={props.emailTemplateId} />}
       {props.gclid && <input type="hidden" name="gclid" value={props.gclid} />}
+      {props.gbraid && <input type="hidden" name="gbraid" value={props.gbraid} />}
+      {props.wbraid && <input type="hidden" name="wbraid" value={props.wbraid} />}
       {props.msclkid && <input type="hidden" name="msclkid" value={props.msclkid} />}
+      {props.sessionAttributes && <input type="hidden" name="sessionAttributes" value={props.sessionAttributes} />}
       {props.utmSource && <input type="hidden" name="utmSource" value={props.utmSource} />}
       {props.utmMedium && <input type="hidden" name="utmMedium" value={props.utmMedium} />}
       {props.utmCampaign && <input type="hidden" name="utmCampaign" value={props.utmCampaign} />}

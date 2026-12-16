@@ -8,6 +8,7 @@ import styles from './page.module.scss';
 import { ActiveCampaginForm } from '@/components/activeCampaignForm';
 import { FreeFirstAidSection } from '@/components/freeFirstAidSection';
 import { HowTheCoursesWorkSection } from '@/components/howTheCoursesWorkSection';
+import { getAdClick } from '@/lib/getAdClick';
 import { getParam } from '@/lib/getParam';
 import { getServerData } from '@/lib/getServerData';
 import type { PageComponent } from '@/serverComponent';
@@ -22,8 +23,7 @@ const courses = [ 'dg' ];
 const ProfessionalDogGroomerPage: PageComponent = async props => {
   const { countryCode } = await getServerData(props.searchParams);
   const searchParams = await props.searchParams;
-  const gclid = getParam(searchParams.gclid);
-  const msclkid = getParam(searchParams.msclkid);
+  const { gclid, gbraid, wbraid, msclkid, sessionAttributes } = await getAdClick(props.searchParams);
   const utmSource = getParam(searchParams.utm_source);
   const utmMedium = getParam(searchParams.utm_medium);
   const utmCampaign = getParam(searchParams.utm_campaign);
@@ -64,7 +64,10 @@ const ProfessionalDogGroomerPage: PageComponent = async props => {
                   requiredIds={[ 55n ]}
                   optionalIds={[ 2n ]}
                   gclid={gclid}
+                  gbraid={gbraid}
+                  wbraid={wbraid}
                   msclkid={msclkid}
+                  sessionAttributes={sessionAttributes}
                   utmSource={utmSource}
                   utmMedium={utmMedium}
                   utmCampaign={utmCampaign}
@@ -109,7 +112,10 @@ const ProfessionalDogGroomerPage: PageComponent = async props => {
               requiredIds={[ 55n ]}
               optionalIds={[ 2n ]}
               gclid={gclid}
+              gbraid={gbraid}
+              wbraid={wbraid}
               msclkid={msclkid}
+              sessionAttributes={sessionAttributes}
               utmSource={utmSource}
               utmMedium={utmMedium}
               utmCampaign={utmCampaign}

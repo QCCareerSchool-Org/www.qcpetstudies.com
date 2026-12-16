@@ -15,6 +15,7 @@ import Step1EnrollImage from '@/images/step-1-enroll.svg';
 import Step2SubmitImage from '@/images/step-2-submit.svg';
 import Step3CertificateImage from '@/images/step-3-certificate.svg';
 import { externship } from '@/lib/externship';
+import { getAdClick } from '@/lib/getAdClick';
 import { getParam } from '@/lib/getParam';
 import { getServerData } from '@/lib/getServerData';
 import type { PageComponent } from '@/serverComponent';
@@ -30,8 +31,7 @@ const courses = [ 'dg' ];
 const DogGroomingCatalogPage: PageComponent = async props => {
   const { countryCode, provinceCode } = await getServerData(props.searchParams);
   const searchParams = await props.searchParams;
-  const gclid = getParam(searchParams.gclid);
-  const msclkid = getParam(searchParams.msclkid);
+  const { gclid, gbraid, wbraid, msclkid, sessionAttributes } = await getAdClick(props.searchParams);
   const utmSource = getParam(searchParams.utm_source);
   const utmMedium = getParam(searchParams.utm_medium);
   const utmCampaign = getParam(searchParams.utm_campaign);
@@ -59,7 +59,10 @@ const DogGroomingCatalogPage: PageComponent = async props => {
                     requiredIds={[ 55n ]}
                     optionalIds={[ 2n ]}
                     gclid={gclid}
+                    gbraid={gbraid}
+                    wbraid={wbraid}
                     msclkid={msclkid}
+                    sessionAttributes={sessionAttributes}
                     utmSource={utmSource}
                     utmMedium={utmMedium}
                     utmCampaign={utmCampaign}

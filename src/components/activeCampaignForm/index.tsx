@@ -15,6 +15,7 @@ import { JavasciptInput } from './javascriptInput';
 import { CurrentPageInput } from '@/components/currentPageInput';
 import type { CourseCode } from '@/domain/courseCode';
 import { useIp } from '@/hooks/useIp';
+import { useUserAgent } from '@/hooks/useUserAgent';
 
 interface Props {
   onCourseChange?: (e: ChangeEvent<HTMLInputElement>, courseCode: CourseCode) => void;
@@ -25,7 +26,10 @@ interface Props {
   buttonClassName?: string;
   placeholders?: boolean;
   gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
   msclkid?: string;
+  sessionAttributes?: string;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
@@ -48,6 +52,7 @@ export const ActiveCampaginForm: FC<Props> = props => {
   const submitting = useRef(false);
   const [ disabled, setDisabled ] = useState(true);
   const ip = useIp();
+  const userAgent = useUserAgent();
 
   const showTelephone = props.countryCode === 'CA' || props.countryCode === 'US';
 
@@ -118,6 +123,7 @@ export const ActiveCampaginForm: FC<Props> = props => {
       <CurrentPageInput />
       <JavasciptInput />
       {ip && <input type="hidden" name="ip" value={ip} />}
+      {userAgent && <input type="hidden" name="userAgent" value={userAgent} />}
       <input type="hidden" name="forward" value="0" />
       <input type="hidden" name="esp" value="ActiveCampaign" />
       <input type="hidden" name="nonce" value={nonce} />
@@ -133,7 +139,10 @@ export const ActiveCampaginForm: FC<Props> = props => {
       {props.courseCodes?.map(c => <input key={c} type="hidden" name="courseCodes" value={c} />)}
       <input type="text" defaultValue="" name={`hp_${randomName}`} style={{ position: 'absolute', left: -9999, top: 'auto', width: 1, height: 1, overflow: 'hidden' }} tabIndex={-1} autoComplete="one-time-code" />
       {props.gclid && <input type="hidden" name="gclid" value={props.gclid} />}
+      {props.gbraid && <input type="hidden" name="gbraid" value={props.gbraid} />}
+      {props.wbraid && <input type="hidden" name="wbraid" value={props.wbraid} />}
       {props.msclkid && <input type="hidden" name="msclkid" value={props.msclkid} />}
+      {props.sessionAttributes && <input type="hidden" name="sessionAttributes" value={props.sessionAttributes} />}
       {props.utmSource && <input type="hidden" name="utmSource" value={props.utmSource} />}
       {props.utmMedium && <input type="hidden" name="utmMedium" value={props.utmMedium} />}
       {props.utmCampaign && <input type="hidden" name="utmCampaign" value={props.utmCampaign} />}

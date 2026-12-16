@@ -33,7 +33,10 @@ interface Props {
   buttonClassName?: string;
   placeholders?: boolean;
   gclid?: string;
+  gbraid?: string;
+  wbraid?: string;
   msclkid?: string;
+  sessionAttributes?: string;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
@@ -62,7 +65,10 @@ export const MultiCourseBrevoForm: FC<Props> = props => {
       telephoneListId={formFields.telephoneListId}
       emailTemplateId={formFields.brevoEmailTemplateId}
       gclid={props.gclid}
+      gbraid={props.gbraid}
+      wbraid={props.wbraid}
       msclkid={props.msclkid}
+      sessionAttributes={props.sessionAttributes}
       utmSource={props.utmSource}
       utmMedium={props.utmMedium}
       utmCampaign={props.utmCampaign}
