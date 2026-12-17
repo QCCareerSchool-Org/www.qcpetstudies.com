@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-import { AD_CLICK_COOKIE_NAME, parseAdClick, serializeAdClick } from '@/domain/adClick';
+import { adPlatforms, GOOGLE_AD_PLATFORM, parseAdClick, serializeAdClick } from '@/domain/adClick';
 import { encodeSessionAttributes, SESSION_ATTRIBUTES_COOKIE_NAME } from '@/domain/sessionAttributes';
 
 const cookieOptions = {
@@ -15,13 +15,18 @@ const cookieOptions = {
 /**
  * Remembers the ad click that brought the visitor here, so that it can be included
  * with a form they fill out on another page or a later visit.
+ *
+ * Each platform's latest click is kept separately, so a click on a Microsoft ad
+ * doesn't erase an earlier Google click, or vice versa.
  */
 export const proxy = (request: NextRequest): NextResponse => {
   const response = NextResponse.next();
 
-  const adClick = parseAdClick(request.nextUrl.searchParams);
-  if (adClick) {
-    response.cookies.set(AD_CLICK_COOKIE_NAME, serializeAdClick(adClick), cookieOptions);
+  for (const platform of adPlatforms) {
+    const adClick = parseAdClick(request.nextUrl.searchParams, platform);
+    if (adClick) {
+      response.cookies.set(platform.cookieName, serializeAdClick(adClick), cookieOptions);
+    }
   }
 
   const sessionAttributes = encodeSessionAttributes({
@@ -32,8 +37,8 @@ export const proxy = (request: NextRequest): NextResponse => {
   });
   if (sessionAttributes) {
     response.cookies.set(SESSION_ATTRIBUTES_COOKIE_NAME, sessionAttributes, cookieOptions);
-  } else if (adClick) {
-    // the latest click isn't from Google, so don't keep describing an earlier one that is
+  } else if (parseAdClick(request.nextUrl.searchParams, GOOGLE_AD_PLATFORM)) {
+    // there's a newer Google click whose attributes don't fit, so don't keep describing an earlier one
     response.cookies.delete(SESSION_ATTRIBUTES_COOKIE_NAME);
   }
 
