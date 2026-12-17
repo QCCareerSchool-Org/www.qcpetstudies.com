@@ -14,19 +14,31 @@ const maxLengths: Record<ClickIdName, number> = {
   msclkid: 1_024,
 };
 
-const clickIdNames = Object.keys(maxLengths) as ClickIdName[];
+export interface AdPlatform {
+  cookieName: string;
+  clickIdNames: readonly ClickIdName[];
+}
+
+/**
+ * Each platform's click is stored in its own cookie, so that a click on one platform's ad
+ * doesn't erase another's, and each cookie expires 90 days after that platform's latest click.
+ */
+export const adPlatforms: readonly AdPlatform[] = [
+  { cookieName: 'adClickGoogle', clickIdNames: [ 'gclid', 'gbraid', 'wbraid' ] },
+  { cookieName: 'adClickMicrosoft', clickIdNames: [ 'msclkid' ] },
+];
+
+export const GOOGLE_AD_PLATFORM = adPlatforms[0];
 
 export type AdClick = Partial<Record<ClickIdName, string>>;
 
-export const AD_CLICK_COOKIE_NAME = 'adClick';
-
 const isClickId = (value: string | null, maxLength: number): value is string => value !== null && value.length <= maxLength && /^[\w.-]+$/u.test(value);
 
-/** Gets the valid click IDs from a query string or cookie value, or null if there aren't any */
-export const parseAdClick = (params: URLSearchParams): AdClick | null => {
+/** Gets one platform's valid click IDs from a query string or cookie value, or null if there aren't any */
+export const parseAdClick = (params: URLSearchParams, platform: AdPlatform): AdClick | null => {
   const adClick: AdClick = {};
 
-  for (const name of clickIdNames) {
+  for (const name of platform.clickIdNames) {
     const value = params.get(name);
     if (isClickId(value, maxLengths[name])) {
       adClick[name] = value;

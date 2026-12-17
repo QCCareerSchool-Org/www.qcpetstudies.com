@@ -66,17 +66,44 @@ describe('ad click tracking', () => {
     expect(await getClickIds({ utm_source: 'email' })).toEqual({ gclid: 'abc' }); // eslint-disable-line camelcase
   });
 
-  it('replaces the whole click when a newer ad is clicked', async () => {
+  it('keeps a Google click when a Microsoft ad is clicked later', async () => {
     visit('/?gclid=abc');
     visit('/?msclkid=def');
 
-    expect(await getClickIds()).toEqual({ msclkid: 'def' });
+    expect(await getClickIds()).toEqual({ gclid: 'abc', msclkid: 'def' });
   });
 
-  it('prefers the URL over the cookie without mixing the two', async () => {
+  it('keeps a Microsoft click when a Google ad is clicked later', async () => {
+    visit('/?msclkid=def');
+    visit('/?gclid=abc');
+
+    expect(await getClickIds()).toEqual({ gclid: 'abc', msclkid: 'def' });
+  });
+
+  it('replaces all of a platform\'s click IDs when a newer ad on that platform is clicked', async () => {
+    visit('/?gbraid=g1&wbraid=w1');
+    visit('/?gclid=abc');
+
+    expect(await getClickIds()).toEqual({ gclid: 'abc' });
+  });
+
+  it('stores each platform in its own cookie', () => {
+    visit('/?gclid=abc&msclkid=def');
+
+    expect(mockCookies.get('adClickGoogle')).toBe('gclid=abc');
+    expect(mockCookies.get('adClickMicrosoft')).toBe('msclkid=def');
+  });
+
+  it('prefers the URL over the cookie for each platform without mixing the two', async () => {
+    visit('/?gbraid=old');
+
+    expect(await getClickIds({ gclid: 'new' })).toEqual({ gclid: 'new' });
+  });
+
+  it('combines a click in the URL with another platform\'s click in a cookie', async () => {
     visit('/?gclid=old');
 
-    expect(await getClickIds({ msclkid: 'new' })).toEqual({ msclkid: 'new' });
+    expect(await getClickIds({ msclkid: 'new' })).toEqual({ gclid: 'old', msclkid: 'new' });
   });
 
   it.each([ '', '%3Cscript%3E', 'a'.repeat(256) ])('ignores an invalid click ID (%#)', async value => {
@@ -104,7 +131,8 @@ describe('ad click tracking', () => {
   });
 
   it('ignores an invalid cookie', async () => {
-    mockCookies.set('adClick', 'gclid=%3Cscript%3E');
+    mockCookies.set('adClickGoogle', 'gclid=%3Cscript%3E');
+    mockCookies.set('adClickMicrosoft', 'msclkid=%3Cscript%3E');
 
     expect(await getClickIds()).toEqual({});
   });
@@ -145,11 +173,18 @@ describe('ad click tracking', () => {
       });
     });
 
-    it('is cleared by a newer click from another ad platform', async () => {
+    it('is kept when a Microsoft ad is clicked later', async () => {
       visit('/?gad_source=1&gclid=abc', headers);
       visit('/?msclkid=def', headers);
 
-      expect(await getSessionAttributes()).toBeUndefined();
+      expect(await getSessionAttributes()).toMatchObject({ gad_source: '1' }); // eslint-disable-line camelcase
+    });
+
+    it('is replaced by a newer Google click', async () => {
+      visit('/?gad_source=1&gclid=abc', headers);
+      visit('/?gad_source=2&gclid=def', headers);
+
+      expect(await getSessionAttributes()).toMatchObject({ gad_source: '2' }); // eslint-disable-line camelcase
     });
 
     it('is kept when a later link is not an ad', async () => {
