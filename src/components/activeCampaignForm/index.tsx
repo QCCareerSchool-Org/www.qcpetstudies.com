@@ -14,8 +14,6 @@ import styles from './index.module.scss';
 import { JavasciptInput } from './javascriptInput';
 import { CurrentPageInput } from '@/components/currentPageInput';
 import type { CourseCode } from '@/domain/courseCode';
-import { useIp } from '@/hooks/useIp';
-import { useUserAgent } from '@/hooks/useUserAgent';
 
 interface Props {
   onCourseChange?: (e: ChangeEvent<HTMLInputElement>, courseCode: CourseCode) => void;
@@ -51,8 +49,6 @@ export const ActiveCampaginForm: FC<Props> = props => {
   const [ refreshReCaptcha, setRefreshReCaptcha ] = useState(false);
   const submitting = useRef(false);
   const [ disabled, setDisabled ] = useState(true);
-  const ip = useIp();
-  const userAgent = useUserAgent();
 
   const showTelephone = props.countryCode === 'CA' || props.countryCode === 'US';
 
@@ -122,8 +118,6 @@ export const ActiveCampaginForm: FC<Props> = props => {
     <form action="https://leads.qccareerschool.com" method="post" className={styles.brochureForm} onSubmit={handleSubmit}>
       <CurrentPageInput />
       <JavasciptInput />
-      {ip && <input type="hidden" name="ip" value={ip} />}
-      {userAgent && <input type="hidden" name="userAgent" value={userAgent} />}
       <input type="hidden" name="forward" value="0" />
       <input type="hidden" name="esp" value="ActiveCampaign" />
       <input type="hidden" name="nonce" value={nonce} />
