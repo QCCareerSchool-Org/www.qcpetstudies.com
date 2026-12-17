@@ -8,7 +8,6 @@ import { FaviconMeta } from './favicon';
 import styles from './layout.module.scss';
 import { LayoutClient } from './layoutClient';
 import { isUserValues } from '@/domain/userValues';
-import { getServerData } from '@/lib/getServerData';
 import { decodeJwt } from '@/lib/jwt';
 import { Provider } from '@/providers';
 import { ActiveCampaign } from '@/scripts/activeCampaign';
@@ -29,7 +28,6 @@ export const metadata: Metadata = {
 };
 
 const RootLayout: LayoutComponent = async ({ children }) => {
-  const { clientIp, userAgent } = await getServerData();
   const jwt = (await cookies()).get('user')?.value;
   const result = jwt ? await decodeJwt(jwt) : undefined;
   const raw = result?.success ? result.value : undefined;
@@ -48,7 +46,7 @@ const RootLayout: LayoutComponent = async ({ children }) => {
         <FaviconMeta />
       </head>
       <body className="d-flex flex-column">
-        <Provider userValues={userValues} clientIp={clientIp} userAgent={userAgent}>
+        <Provider userValues={userValues}>
           {children}
         </Provider>
         <OptInMonster />
