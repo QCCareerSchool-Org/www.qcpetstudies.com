@@ -5,7 +5,7 @@ import { PromoBanner } from './promoBanner';
 import { SecondaryNav } from './secondaryNav';
 import { MainNav } from '@/components/siteLayout/mainNav';
 import { gbpCountry } from '@/domain/currency';
-import { november04, november16 } from '@/periods';
+import { december23 } from '@/periods';
 
 interface Props {
   date: number;
@@ -21,17 +21,10 @@ export const Header: FC<Props> = props => (
 );
 
 const InnerBanner: FC<Props> = ({ date, countryCode }) => {
-  if (november04.contains(date)) {
+  if (december23.contains(date)) {
     return (
-      <PromoBanner date={date} promotionPeriod={november04.toDTO()}>
-        <span className="d-none d-lg-inline">Black Friday Offer:</span> Save {gbpCountry(countryCode) ? '£400' : '$400'} on Tuition!
-      </PromoBanner>
-    );
-  }
-  if (november16.contains(date)) {
-    return (
-      <PromoBanner date={date} promotionPeriod={november16.toDTO()}>
-        <span className="d-none d-lg-inline">Black Friday Offer:</span> Save {gbpCountry(countryCode) ? '£400' : '$400'} on Tuition!
+      <PromoBanner date={date} promotionPeriod={december23.toDTO()}>
+        Give Your Goals a Head Start with {gbpCountry(countryCode) ? '£400' : '$400'} OFF
       </PromoBanner>
     );
   }
