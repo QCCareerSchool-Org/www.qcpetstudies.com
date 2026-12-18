@@ -1,6 +1,7 @@
 import Script from 'next/script';
 import type { FC } from 'react';
 
+import { GOOGLE_TAG_GATEWAY_PATH } from '@/domain/googleTagGateway';
 import type { UserValues } from '@/domain/userValues';
 import type { GAUserData } from '@/lib/gtag';
 import { isE164 } from '@/lib/gtag';
@@ -15,7 +16,8 @@ interface Props {
 export const GoogleTag: FC<Props> = ({ id, userValues }) => (
   <>
     <Script id="google-tag-init" dangerouslySetInnerHTML={{ __html: getInitScript(userValues) }} />
-    <Script id="google-tag" src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`} />
+    {/* served through the Google tag gateway (see src/proxy.ts) */}
+    <Script id="google-tag" src={`${GOOGLE_TAG_GATEWAY_PATH}?id=${encodeURIComponent(id)}`} />
   </>
 );
 

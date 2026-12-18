@@ -17,11 +17,11 @@ const getScripts = (container: HTMLElement): { init: string; src: string | null 
 });
 
 describe('GoogleTag', () => {
-  it('loads the container with gtm.js and sends no config commands', () => {
+  it('loads the container through the Google tag gateway and sends no config commands', () => {
     const { container } = render(<GoogleTag id="GTM-TEST123" />);
     const { init, src } = getScripts(container);
 
-    expect(src).toBe('https://www.googletagmanager.com/gtm.js?id=GTM-TEST123');
+    expect(src).toBe('/metrics?id=GTM-TEST123');
     expect(init).toContain('function gtag(){dataLayer.push(arguments);}');
     expect(init).toContain('gtag(\'js\', new Date());');
     expect(init).not.toContain('config');
