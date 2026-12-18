@@ -1,6 +1,6 @@
 {
   "name": "www.petstudies.com",
-  "version": "1.6.173",
+  "version": "1.6.174",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
@@ -22,11 +22,11 @@
     "jose": "^6.2.15",
     "libphonenumber-js": "^1.13.17",
     "lottie-react": "^2.4.2",
-    "next": "16.4.5",
+    "next": "^16.5.3",
     "qs": "^6.17.1",
-    "react": "19.3.1",
+    "react": "^19.3.1",
     "react-bootstrap": "^2.10.10",
-    "react-dom": "19.3.1",
+    "react-dom": "^19.3.1",
     "react-google-recaptcha-v3": "^1.11.0",
     "react-icons": "^5.7.0",
     "react-multi-carousel": "2.8.5",
